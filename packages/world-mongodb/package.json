@@ -1,0 +1,49 @@
+{
+  "name": "@workflow/world-mongodb",
+  "version": "4.0.1-beta.1",
+  "description": "A reference World implementation backed by MongoDB",
+  "type": "module",
+  "main": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vercel/workflow.git",
+    "directory": "packages/world-mongodb"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "tsc --build --clean",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@workflow/errors": "workspace:*",
+    "@workflow/world": "workspace:*",
+    "@workflow/world-local": "workspace:*",
+    "mongodb": "^6.20.0",
+    "ulid": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@workflow/tsconfig": "workspace:*",
+    "@workflow/world-testing": "workspace:*",
+    "mongodb-memory-server": "^10.2.3",
+    "vitest": "catalog:"
+  },
+  "keywords": [],
+  "author": "",
+  "packageManager": "pnpm@10.15.1"
+}

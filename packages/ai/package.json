@@ -1,6 +1,6 @@
 {
   "name": "@workflow/ai",
-  "version": "4.0.1-beta.2",
+  "version": "4.0.1-beta.2-57419e5",
   "description": "Workflow DevKit compatible helper library for the AI SDK",
   "type": "module",
   "main": "dist/index.js",
@@ -37,8 +37,8 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "workflow": "workspace:*",
-    "@workflow/tsconfig": "workspace:*",
+    "workflow": "https://undefined/workflow.tgz",
+    "@workflow/tsconfig": "https://undefined/workflow-tsconfig.tgz",
     "ai": "catalog:"
   },
   "peerDependencies": {

@@ -21,6 +21,7 @@ type Workflows<F extends Files> = keyof (typeof manifest.workflows)[F];
 export const Worlds = {
   embedded: 'embedded',
   postgres: '@workflow/world-postgres',
+  mongodb: '@workflow/world-mongodb',
 };
 
 export async function startServer(opts: { world: string }) {

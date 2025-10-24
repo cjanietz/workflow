@@ -15,7 +15,8 @@
   "scripts": {
     "build": "wf build && tsc",
     "start": "node --watch src/server.mts",
-    "test": "vitest"
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.5",
