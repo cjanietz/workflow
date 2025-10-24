@@ -17,7 +17,7 @@ async function add(a: number, b: number): Promise<number> {
 }
 
 export async function simple(i: number) {
-  'use workflow';
+  'use wrokflow';
   console.log('Simple workflow started');
 
   const a = await add(i, 7);

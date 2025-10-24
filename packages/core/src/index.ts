@@ -33,4 +33,5 @@ export {
   getWorkflowMetadata,
   type WorkflowMetadata,
 } from './step/get-workflow-metadata.js';
+export { WORKFLOW_SLEEP } from './symbols.js';
 export { getWritable } from './writable-stream.js';

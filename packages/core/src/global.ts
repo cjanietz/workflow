@@ -14,7 +14,16 @@ export interface HookInvocationQueueItem {
   metadata?: Serializable;
 }
 
-export type QueueItem = StepInvocationQueueItem | HookInvocationQueueItem;
+export interface TimerInvocationQueueItem {
+  type: 'timer';
+  correlationId: string;
+  resumeAt: Date;
+}
+
+export type QueueItem =
+  | StepInvocationQueueItem
+  | HookInvocationQueueItem
+  | TimerInvocationQueueItem;
 
 /**
  * An error that is thrown when one or more operations (steps/hooks/etc.) are called but do
@@ -27,10 +36,12 @@ export class WorkflowSuspension extends Error {
   globalThis: typeof globalThis;
   stepCount: number;
   hookCount: number;
+  timerCount: number;
 
   constructor(steps: QueueItem[], global: typeof globalThis) {
     const stepCount = steps.filter((s) => s.type === 'step').length;
     const hookCount = steps.filter((s) => s.type === 'hook').length;
+    const timerCount = steps.filter((s) => s.type === 'timer').length;
 
     // Build description parts
     const parts: string[] = [];
@@ -40,14 +51,19 @@ export class WorkflowSuspension extends Error {
     if (hookCount > 0) {
       parts.push(`${hookCount} ${hookCount === 1 ? 'hook' : 'hooks'}`);
     }
+    if (timerCount > 0) {
+      parts.push(`${timerCount} ${timerCount === 1 ? 'timer' : 'timers'}`);
+    }
 
     // Determine verb (has/have) and action (run/created/received)
-    const totalCount = stepCount + hookCount;
+    const totalCount = stepCount + hookCount + timerCount;
     const hasOrHave = totalCount === 1 ? 'has' : 'have';
     let action: string;
     if (stepCount > 0) {
       action = 'run';
     } else if (hookCount > 0) {
+      action = 'created';
+    } else if (timerCount > 0) {
       action = 'created';
     } else {
       action = 'received';
@@ -63,6 +79,7 @@ export class WorkflowSuspension extends Error {
     this.globalThis = global;
     this.stepCount = stepCount;
     this.hookCount = hookCount;
+    this.timerCount = timerCount;
   }
 }
 

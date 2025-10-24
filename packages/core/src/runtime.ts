@@ -353,7 +353,8 @@ export function workflowEntrypoint(workflowCode: string) {
               const suspensionMessage = buildWorkflowSuspensionMessage(
                 runId,
                 err.stepCount,
-                err.hookCount
+                err.hookCount,
+                err.timerCount
               );
               if (suspensionMessage) {
                 // Note: suspensionMessage logged only in debug mode to avoid production noise
@@ -441,6 +442,50 @@ export function workflowEntrypoint(workflowCode: string) {
                         );
                         continue;
                       }
+                    }
+                    throw err;
+                  }
+                } else if (queueItem.type === 'timer') {
+                  // Handle timer operations
+                  try {
+                    // Create timer_created event in event log
+                    await world.events.create(runId, {
+                      eventType: 'timer_created',
+                      correlationId: queueItem.correlationId,
+                      eventData: {
+                        resumeAt: queueItem.resumeAt,
+                      },
+                    });
+
+                    // Immediately create timer_completed event
+                    // The workflow runtime will check the resumeAt timestamp and suspend
+                    // if the timer hasn't elapsed yet
+                    await world.events.create(runId, {
+                      eventType: 'timer_completed',
+                      correlationId: queueItem.correlationId,
+                    });
+
+                    // Re-invoke the workflow to process the timer
+                    await world.queue(
+                      `__wkf_workflow_${workflowName}`,
+                      {
+                        runId,
+                        traceCarrier: await serializeTraceCarrier(),
+                      } satisfies WorkflowInvokePayload,
+                      {
+                        idempotencyKey: queueItem.correlationId,
+                      }
+                    );
+                  } catch (err) {
+                    if (
+                      isInstanceOf(err, WorkflowAPIError) &&
+                      err.status === 409
+                    ) {
+                      // Timer already exists, so we can skip it
+                      console.warn(
+                        `Timer with correlation ID "${queueItem.correlationId}" already exists, skipping: ${err.message}`
+                      );
+                      continue;
                     }
                     throw err;
                   }

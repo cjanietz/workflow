@@ -41,18 +41,20 @@ export function once<T>(fn: () => T) {
 }
 
 /**
- * Builds a workflow suspension log message based on the counts of steps and hooks.
+ * Builds a workflow suspension log message based on the counts of steps, hooks, and timers.
  * @param runId - The workflow run ID
  * @param stepCount - Number of steps to be enqueued
  * @param hookCount - Number of hooks to be enqueued
- * @returns The formatted log message or null if both counts are 0
+ * @param timerCount - Number of timers to be enqueued
+ * @returns The formatted log message or null if all counts are 0
  */
 export function buildWorkflowSuspensionMessage(
   runId: string,
   stepCount: number,
-  hookCount: number
+  hookCount: number,
+  timerCount: number = 0
 ): string | null {
-  if (stepCount === 0 && hookCount === 0) {
+  if (stepCount === 0 && hookCount === 0 && timerCount === 0) {
     return null;
   }
 
@@ -63,11 +65,18 @@ export function buildWorkflowSuspensionMessage(
   if (hookCount > 0) {
     parts.push(`${hookCount} ${hookCount === 1 ? 'hook' : 'hooks'}`);
   }
+  if (timerCount > 0) {
+    parts.push(`${timerCount} ${timerCount === 1 ? 'timer' : 'timers'}`);
+  }
 
-  const resumeMsg =
-    hookCount > 0
-      ? 'steps are created and hooks are triggered'
-      : 'steps are created';
+  let resumeMsg = 'steps are created';
+  if (hookCount > 0 && timerCount > 0) {
+    resumeMsg = 'steps are created, hooks are triggered, and timers fire';
+  } else if (hookCount > 0) {
+    resumeMsg = 'steps are created and hooks are triggered';
+  } else if (timerCount > 0) {
+    resumeMsg = 'steps are created and timers fire';
+  }
 
   return `[Workflows] "${runId}" - ${parts.join(' and ')} to be enqueued\n  Workflow will suspend and resume when ${resumeMsg}`;
 }
